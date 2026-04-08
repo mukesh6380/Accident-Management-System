@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accident Rescue | Emergency Response System</title>
+    
+    <!-- Fonts: Outfit (Modern, Clean) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fef2f2',
+                            100: '#fee2e2',
+                            500: '#ef4444', // Red-500
+                            600: '#dc2626', // Red-600
+                            700: '#b91c1c', // Red-700
+                            900: '#7f1d1d',
+                        },
+                        navy: {
+                            800: '#1e293b',
+                            900: '#0f172a', // Slate-900
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+    <style>
+        /* Custom utilities needed for specific effects not in default Tailwind */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .hero-pattern {
+            background-color: #ffffff;
+            background-image: radial-gradient(#ef4444 0.5px, transparent 0.5px), radial-gradient(#ef4444 0.5px, #ffffff 0.5px);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+            opacity: 0.05;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 text-gray-800 font-sans selection:bg-brand-100 selection:text-brand-900">
+
+    <!-- Header -->
+    <header class="fixed w-full top-0 z-50 bg-white/90 backdrop-blur-md shadow-sm border-b border-gray-100 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-brand-50 flex items-center justify-center border border-brand-100 shadow-sm">
+                         <!-- Fallback icon if image fails, or img tag -->
+                         <img src="./Images/logo.png" alt="Logo" class="w-8 h-8 object-contain"> 
+                    </div>
+                    <span class="font-bold text-xl tracking-tight text-navy-900">Accident<span class="text-brand-600">Rescue</span></span>
+                </div>
+
+                <!-- Emergency CTA -->
+                <button onclick="openVideoPopup()" class="group relative inline-flex items-center justify-center px-6 py-2.5 text-sm font-semibold text-white transition-all duration-200 bg-brand-600 rounded-full hover:bg-brand-700 hover:shadow-lg hover:shadow-brand-500/30 ring-2 ring-brand-500 ring-offset-2 ring-offset-white focus:outline-none">
+                    <span class="absolute w- h-full rounded-full bg-white/10 animate-pulse"></span>
+                    <i class="fas fa-heartbeat mr-2 animate-pulse"></i>
+                    <span>Emergency CPR</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content wrapper to offset fixed header -->
+    <main class="pt-20">
+        
+        <!-- Hero Section -->
+        <section class="relative overflow-hidden pt-16 pb-20 lg:pt-24 lg:pb-28">
+            <div class="absolute inset-0 hero-pattern z-0"></div>
+            
+            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <div class="mx-auto max-w-3xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-semibold mb-6 border border-brand-100 shadow-sm">
+                        <span class="w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span>
+                         24/7 Rapid Response System
+                    </div>
+                    <h1 class="text-4xl md:text-6xl font-extrabold text-navy-900 tracking-tight mb-6 leading-tight">
+                        Seconds Save <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-brand-500">Lives</span>
+                    </h1>
+                    <p class="text-lg md:text-xl text-gray-500 mb-10 leading-relaxed">
+                        Empowering heroes and saving lives. Every second counts, every action matters. Connect instantly with emergency services.
+                    </p>
+                </div>
+
+                <!-- Action Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto mt-8">
+                    
+                    <!-- Report Accident Card -->
+                    <div onclick="navigateToNextPageAccident()" class="group relative bg-white rounded-2xl p-8 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.1)] hover:shadow-[0_10px_30px_-4px_rgba(239,68,68,0.2)] transition-all duration-300 border border-gray-100 cursor-pointer overflow-hidden transform hover:-translate-y-1">
+                        <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                            <i class="fas fa-car-crash text-8xl text-brand-600 transform rotate-12"></i>
+                        </div>
+                        <div class="relative z-10 flex flex-col items-center text-center h-full">
+                            <div class="relative w-20 h-20 mb-6 rounded-full bg-red-50 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                                <div class="absolute inset-0 rounded-full border border-red-100 animate-ping opacity-20"></div>
+                                <img src="./Images/accident.png" alt="Accident" class="w-12 h-12 object-contain">
+                            </div>
+                            <h2 class="text-2xl font-bold text-navy-900 mb-3 group-hover:text-brand-600 transition-colors">Report Accident</h2>
+                            <p class="text-gray-500 text-sm leading-relaxed mb-6">Request immediate help at your location. We use smart geolocation to dispatch the nearest ambulance.</p>
+                            <span class="mt-auto items-center text-brand-600 font-semibold text-sm group-hover:underline">Start Report <i class="fas fa-arrow-right ml-1 text-xs"></i></span>
+                        </div>
+                    </div>
+
+                    <!-- Ambulance Driver Card -->
+                    <div onclick="navigateToNextPageDriver()" class="group relative bg-white rounded-2xl p-8 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.1)] hover:shadow-[0_10px_30px_-4px_rgba(59,130,246,0.2)] transition-all duration-300 border border-gray-100 cursor-pointer overflow-hidden transform hover:-translate-y-1">
+                        <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                            <i class="fas fa-ambulance text-8xl text-blue-600 transform rotate-12"></i>
+                        </div>
+                        <div class="relative z-10 flex flex-col items-center text-center h-full">
+                            <div class="w-20 h-20 mb-6 rounded-full bg-blue-50 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                                <img src="./Images/driver1.png" alt="Driver" class="w-12 h-12 object-contain">
+                            </div>
+                            <h2 class="text-2xl font-bold text-navy-900 mb-3 group-hover:text-blue-600 transition-colors">Ambulance Driver</h2>
+                            <p class="text-gray-500 text-sm leading-relaxed mb-6">Frontline heroes navigating critical moments. Log in to receive alerts and navigation.</p>
+                            <span class="mt-auto items-center text-blue-600 font-semibold text-sm group-hover:underline">Driver Login <i class="fas fa-arrow-right ml-1 text-xs"></i></span>
+                        </div>
+                    </div>
+
+                    <!-- Hospital Portal Card -->
+                    <div onclick="navigateToNextPageHospital()" class="group relative bg-white rounded-2xl p-8 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.1)] hover:shadow-[0_10px_30px_-4px_rgba(16,185,129,0.2)] transition-all duration-300 border border-gray-100 cursor-pointer overflow-hidden transform hover:-translate-y-1">
+                        <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                            <i class="fas fa-hospital text-8xl text-emerald-600 transform rotate-12"></i>
+                        </div>
+                        <div class="relative z-10 flex flex-col items-center text-center h-full">
+                            <div class="w-20 h-20 mb-6 rounded-full bg-emerald-50 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                                <img src="./Images/hos1.png" alt="Hospital" class="w-12 h-12 object-contain">
+                            </div>
+                            <h2 class="text-2xl font-bold text-navy-900 mb-3 group-hover:text-emerald-600 transition-colors">Hospital Portal</h2>
+                            <p class="text-gray-500 text-sm leading-relaxed mb-6">Prepare, respond, and coordinate. Update bed availability and view incoming patients.</p>
+                            <span class="mt-auto items-center text-emerald-600 font-semibold text-sm group-hover:underline">Hospital Login <i class="fas fa-arrow-right ml-1 text-xs"></i></span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-navy-900 text-white pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12 border-b border-gray-800 pb-12">
+                
+                <!-- About -->
+                <div>
+                    <h3 class="text-xl font-bold mb-6 flex items-center gap-2">
+                        <span>Accident Rescue</span>
+                    </h3>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-6">
+                        Rapid response system connecting victims with emergency services in real-time. We bridge the gap between accident and recovery.
+                    </p>
+                    <div class="flex items-center gap-3 text-brand-500">
+                        <div class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center">
+                            <i class="fas fa-phone-alt"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500 uppercase tracking-wider">Emergency</p>
+                            <a class="text-xl font-bold text-white" href="callto:108">108</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Links -->
+                <div>
+                    <h3 class="text-lg font-bold mb-6 text-gray-200">Quick Links</h3>
+                    <ul class="space-y-3 text-sm text-gray-400">
+                        <li><a onclick="navigateToNextPageAccident()" class="hover:text-brand-500 transition-colors cursor-pointer">Report Accident</a></li>
+                        <li><a href="#" class="hover:text-brand-500 transition-colors">Ambulance Services</a></li>
+                        <li><a onclick="navigateToNextPageHospital()" class="hover:text-brand-500 transition-colors cursor-pointer">Hospital Portal</a></li>
+                        <li><a href="#" class="hover:text-brand-500 transition-colors">Privacy Policy</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact -->
+                <div>
+                    <h3 class="text-lg font-bold mb-6 text-gray-200">Contact Us</h3>
+                    <div class="space-y-4 text-sm text-gray-400">
+                        <p class="flex items-start gap-3">
+                            <i class="fas fa-envelope mt-1 text-gray-600"></i>
+                            accidentresponse.netlify.app
+                        </p>
+                        <p class="flex items-start gap-3">
+                            <i class="fas fa-phone mt-1 text-gray-600"></i>
+                            +91 0123456789
+                        </p>
+                        <p class="flex items-start gap-3">
+                            <i class="fas fa-map-marker-alt mt-1 text-gray-600"></i>
+                            Erode
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="pt-8 text-center text-gray-600 text-sm">
+                &copy; 2026 Accident Rescue. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Video Modal -->
+    <div id="videoModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm transition-opacity duration-300">
+        <div class="relative bg-white w-full max-w-4xl mx-4 rounded-2xl overflow-hidden shadow-2xl">
+            <button onclick="closeVideoPopup()" class="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70 transition-colors">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="p-6">
+                <h2 class="text-2xl font-bold text-navy-900 mb-4 flex items-center gap-2">
+                    <i class="fas fa-life-ring text-brand-600"></i> Emergency CPR Instructions
+                </h2>
+                <div class="aspect-w-16 aspect-h-9 bg-black rounded-lg overflow-hidden">
+                    <video id="popupVideo" class="w-full h-full object-cover" controls>
+                        <source src="./Images/CPR-Demo.mp4" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Accident Form Modal -->
+    <div id="accidentQuestionsModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-md mx-4 rounded-2xl shadow-2xl overflow-hidden animate-[scaleIn_0.3s_ease-out]">
+            <div class="bg-brand-600 px-6 py-4 flex justify-between items-center">
+                <h2 class="text-white font-bold text-lg">Report Accident</h2>
+                <button onclick="closeAccidentQuestionsModal()" class="text-white/80 hover:text-white">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form id="accidentForm" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Injury Severity</label>
+                    <select id="injuryType" required class="w-full rounded-lg border-gray-300 border px-4 py-2.5 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all">
+                        <option value="minor">Minor Injury</option>
+                        <option value="moderate">Moderate Injury</option>
+                        <option value="severe">Severe Injury</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Consciousness</label>
+                        <select id="consciousness" required class="w-full rounded-lg border-gray-300 border px-4 py-2.5 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all">
+                            <option value="yes">Conscious</option>
+                            <option value="no">Unconscious</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Bleeding?</label>
+                        <select id="bleeding" required class="w-full rounded-lg border-gray-300 border px-4 py-2.5 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all">
+                            <option value="yes">Yes</option>
+                            <option value="no">No</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Additional Details</label>
+                    <textarea id="additionalInfo" rows="3" placeholder="Describe the scene..." class="w-full rounded-lg border-gray-300 border px-4 py-2.5 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all resize-none"></textarea>
+                </div>
+
+                <button type="submit" class="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-lg shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5">
+                    Submit Report
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Chat Bot -->
+    <div class="fixed bottom-6 right-6 z-50 flex flex-col items-end space-y-4">
+        
+        <!-- Chat Window -->
+        <div id="chat-container" class="hidden w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-gray-200 overflow-hidden transform transition-all origin-bottom-right">
+            <div class="bg-gradient-to-r from-brand-600 to-brand-500 p-4 flex justify-between items-center text-white shadow-sm">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center backdrop-blur-sm">
+                        <i class="fas fa-robot text-sm"></i>
+                    </div>
+                    <span class="font-bold">MedBot Assistant</span>
+                </div>
+                <button onclick="toggleChat()" class="text-white/80 hover:text-white transition-colors">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div id="chat-box" class="h-80 overflow-y-auto p-4 bg-gray-50 space-y-3">
+                <!-- Messages go here -->
+                <div class="message bot-message bg-white border border-gray-200 text-gray-700 p-3 rounded-2xl rounded-tl-none shadow-sm max-w-[85%] text-sm">
+                    Hello! I'm MedBot. I can help with first aid advice. In an emergency, always call 108 first. How can I help?
+                </div>
+            </div>
+            
+            <div class="p-3 bg-white border-t border-gray-100 flex gap-2">
+                <textarea id="user-input" rows="1" placeholder="Ask a question..." class="flex-1 bg-gray-100 text-sm rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all resize-none"></textarea>
+                <button id="send-btn" class="w-10 h-10 rounded-full bg-brand-600 text-white flex items-center justify-center hover:bg-brand-700 transition-colors shadow-md transform active:scale-95">
+                    <i class="fas fa-paper-plane text-xs"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Toggle Button -->
+        <button onclick="toggleChat()" class="group w-14 h-14 bg-brand-600 text-white rounded-full flex items-center justify-center shadow-lg hover:bg-brand-700 hover:shadow-xl hover:scale-105 transition-all duration-200 ring-4 ring-white">
+            <i class="fas fa-comment-medical text-xl group-hover:rotate-12 transition-transform"></i>
+        </button>
+    </div>
+
+    <script>
+        // --- Existing Logic Preserved & Modernized ---
+
+        // Grok API Configuration
+        const GROK_API_KEY = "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";
+        
+        function toggleChat() {
+            const chatContainer = document.getElementById("chat-container");
+            const isHidden = chatContainer.classList.contains("hidden");
+            if (isHidden) {
+                chatContainer.classList.remove("hidden");
+                // Animate in
+                chatContainer.animate([
+                    { opacity: 0, transform: 'scale(0.9) translateY(20px)' },
+                    { opacity: 1, transform: 'scale(1) translateY(0)' }
+                ], { duration: 200, easing: 'ease-out' });
+            } else {
+                chatContainer.classList.add("hidden");
+            }
+        }
+
+        document.getElementById("send-btn").addEventListener("click", sendMessage);
+        document.getElementById("user-input").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                sendMessage();
+            }
+        });
+
+        function sendMessage() {
+            const userInput = document.getElementById("user-input").value.trim();
+            if (userInput === "") return;
+
+            displayMessage(userInput, "user-message");
+            document.getElementById("user-input").value = "";
+            
+            // Fallback to local responses if API fails
+            const localResponse = getLocalMedicalResponse(userInput);
+            if (localResponse) {
+                // Simulate typing delay
+                setTimeout(() => displayMessage(localResponse, "bot-message"), 500);
+            } else {
+                fetchGrokResponse(userInput)
+                    .then(botResponse => displayMessage(botResponse, "bot-message"))
+                    .catch(error => {
+                        displayMessage("I can help with medical questions. For now, here's what I know: In emergencies, call 108 immediately. Keep the patient calm and don't move them if there's suspected spinal injury.", "bot-message");
+                        console.error("Error:", error);
+                    });
+            }
+        }
+
+        function displayMessage(message, className) {
+            const messageElement = document.createElement("div");
+            
+            // Apply Tailwind classes based on message type
+            if (className === 'user-message') {
+                messageElement.className = "message user-message bg-brand-600 text-white p-3 rounded-2xl rounded-tr-none shadow-md max-w-[85%] ml-auto text-sm";
+            } else {
+                messageElement.className = "message bot-message bg-white border border-gray-200 text-gray-700 p-3 rounded-2xl rounded-tl-none shadow-sm max-w-[85%] text-sm";
+            }
+            
+            messageElement.innerText = message;
+            const chatBox = document.getElementById("chat-box");
+            chatBox.appendChild(messageElement);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        // ... (Keep existing medical response logic) ...
+        function getLocalMedicalResponse(userMessage) {
+            const lowerMessage = userMessage.toLowerCase();
+            
+            if (lowerMessage.includes("heart attack") || lowerMessage.includes("chest pain")) {
+                return "For heart attack symptoms: 1. Call emergency (108) immediately 2. Have patient chew aspirin if available 3. Keep calm, sit or lie down 4. Loosen tight clothing 5. Monitor breathing";
+            }
+            if (lowerMessage.includes("bleeding") || lowerMessage.includes("cut")) {
+                return "For bleeding: 1. Apply direct pressure with clean cloth 2. Elevate injured area above heart 3. Don't remove soaked bandages 4. If severe bleeding, call 108 5. Keep pressure until help arrives";
+            }
+            if (lowerMessage.includes("burn") || lowerMessage.includes("fire")) {
+                return "For burns: 1. Cool with running water (not ice) for 10-20 minutes 2. Don't apply creams or ointments 3. Cover with sterile dressing 4. For chemical burns, rinse thoroughly 5. Call 108 for severe burns";
+            }
+            if (lowerMessage.includes("choking") || lowerMessage.includes("can't breathe")) {
+                return "For choking: 1. Ask if they can speak/cough 2. Perform Heimlich maneuver 3. Call 108 if breathing doesn't improve 4. If unconscious, start CPR 5. Continue until help arrives";
+            }
+            if (lowerMessage.includes("accident") || lowerMessage.includes("car crash")) {
+                return "After an accident: 1. Ensure scene safety first 2. Call 108 immediately 3. Don't move injured unless in danger 4. Stop bleeding with pressure 5. Keep injured person warm and calm";
+            }
+            if (lowerMessage.includes("cpr") || lowerMessage.includes("cardiac arrest")) {
+                return "CPR steps: 1. Call 108 2. Place heel of hand on center of chest 3. Push hard and fast (100-120/min) 4. Allow chest to recoil completely 5. Continue until help arrives or AED available";
+            }
+            if (lowerMessage.includes("stroke") || lowerMessage.includes("face droop")) {
+                return "Stroke signs (FAST): Face drooping, Arm weakness, Speech difficulty, Time to call 108. Note time symptoms started. Don't give food/drink. Keep comfortable position.";
+            }
+            if (lowerMessage.includes("fracture") || lowerMessage.includes("broken bone")) {
+                return "For fractures: 1. Don't move injured area 2. Apply ice wrapped in cloth 3. Immobilize with splint if trained 4. Elevate if possible 5. Call 108 for open fractures or severe pain";
+            }
+            if (lowerMessage.includes("seizure") || lowerMessage.includes("convulsion")) {
+                return "During seizure: 1. Clear area around person 2. Don't restrain or put anything in mouth 3. Time the seizure 4. Place on side after seizure ends 5. Call 108 if lasts >5 mins or repeats";
+            }
+            if (lowerMessage.includes("diabetes") || lowerMessage.includes("blood sugar")) {
+                return "For diabetic emergency: If conscious and can swallow, give sugar. If unconscious, don't give anything by mouth. Call 108. Check for medical alert bracelet.";
+            }
+            if (lowerMessage.includes("fever") || lowerMessage.includes("temperature")) {
+                return "For fever: Rest, drink fluids, use cool compress. Seek help if fever >104°F (40°C), lasts >3 days, or with severe symptoms.";
+            }
+            if (lowerMessage.includes("headache") || lowerMessage.includes("migraine")) {
+                return "For headaches: Rest in dark room, stay hydrated. Seek emergency care for sudden severe headache, or with vision changes, weakness, or confusion.";
+            }
+            if (lowerMessage.includes("allergy") || lowerMessage.includes("anaphylaxis")) {
+                return "For allergic reactions: Use epinephrine if prescribed. Call 108 for difficulty breathing, swelling, or hives. Keep antihistamines ready if known allergies.";
+            }
+            if (lowerMessage.includes("pain")) {
+                return "For pain: Rest injured area, apply ice for acute injuries, heat for muscle stiffness. Seek help for severe, worsening, or persistent pain.";
+            }
+            return null;
+        }
+
+        async function fetchGrokResponse(userMessage) {
+            try {
+                const endpoints = [
+                    "https://api.x.ai/v1/completions",
+                    "https://api.x.ai/v1/chat/completions",
+                    "https://api.grok.com/v1/chat/completions",
+                    "https://api.openai.com/v1/chat/completions"
+                ];
+                
+                let response = null;
+                
+                for (const endpoint of endpoints) {
+                    try {
+                        response = await fetch(endpoint, {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                                "Authorization": `Bearer ${GROK_API_KEY}`
+                            },
+                            body: JSON.stringify({
+                                model: "grok-1",
+                                messages: [
+                                    {
+                                        role: "system",
+                                        content: "You are MedBot, an emergency medical assistant. Keep responses under 50 words. Focus on immediate first aid and when to seek emergency help."
+                                    },
+                                    {
+                                        role: "user",
+                                        content: userMessage
+                                    }
+                                ],
+                                temperature: 0.7,
+                                max_tokens: 100
+                            })
+                        });
+                        
+                        if (response.ok) {
+                            const data = await response.json();
+                            if (data.choices && data.choices[0] && data.choices[0].message) {
+                                return data.choices[0].message.content;
+                            }
+                        }
+                    } catch (e) {
+                        console.log(`Tried ${endpoint}: ${e.message}`);
+                        continue;
+                    }
+                }
+                throw new Error("All API endpoints failed");
+            } catch (error) {
+                console.error("Fetch error:", error);
+                return getLocalMedicalResponse(userMessage) || "I'm here to help with medical emergencies. For now, remember: In any serious emergency, call 108 immediately and follow dispatcher instructions.";
+            }
+        }
+
+        // Firebase configuration
+        const firebaseConfig = {
+        apiKey: "AIzaSyD87_igKd7rgiuZCHs-kd6C2Vjf1gfgvDY",
+        authDomain: "accident-rescue-system-7d497.firebaseapp.com",
+        databaseURL: "https://accident-rescue-system-7d497-default-rtdb.asia-southeast1.firebasedatabase.app/",
+        projectId: "accident-rescue-system-7d497",
+        storageBucket: "accident-rescue-system-7d497.firebasestorage.app",
+        messagingSenderId: "1564910628",
+        appId: "1:1564910628:web:255b99903a8bb6e71a24b1",
+        measurementId: "G-1CLTFEMZB6"
+    };
+    
+        firebase.initializeApp(firebaseConfig);
+    
+        async function getNextAccidentNumber() {
+            const counterRef = firebase.database().ref('accidentCounter');
+            try {
+                const snapshot = await counterRef.once('value');
+                let currentCounter = snapshot.val() || 0;
+                currentCounter++;
+                await counterRef.set(currentCounter);
+                return currentCounter;
+            } catch (error) {
+                console.error("Error getting accident number:", error);
+                return null;
+            }
+        }
+    
+        function openAccidentQuestionsModal() {
+            const modal = document.getElementById('accidentQuestionsModal');
+            modal.classList.remove('hidden');
+        }
+    
+        function closeAccidentQuestionsModal() {
+            const modal = document.getElementById('accidentQuestionsModal');
+            modal.classList.add('hidden');
+        }
+    
+        document.getElementById('accidentForm').addEventListener('submit', async function (event) {
+            event.preventDefault();
+    
+            const injuryType = document.getElementById('injuryType').value;
+            const consciousness = document.getElementById('consciousness').value;
+            const bleeding = document.getElementById('bleeding').value;
+            const additionalInfo = document.getElementById('additionalInfo').value;
+            
+            // Fetch current location with fallback
+            let latitude, longitude;
+            if (navigator.geolocation) {
+                try {
+                    const position = await new Promise((resolve, reject) => {
+                        navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 10000 });
+                    });
+                    latitude = position.coords.latitude;
+                    longitude = position.coords.longitude;
+                } catch (error) {
+                    console.warn('Geolocation failed, using fallback coordinates:', error);
+                    latitude = 11.3687; // Fallback lat
+                    longitude = 77.8576; // Fallback lng
+                }
+            } else {
+                alert('Geolocation is not supported by your browser. Using fallback location.');
+                latitude = 11.3687; // Fallback lat
+                longitude = 77.8576; // Fallback lng
+            }
+    
+            const report = generateLocalAccidentReport(injuryType, consciousness, bleeding, additionalInfo);
+            const category = determineAccidentCategory(injuryType, consciousness, bleeding);
+    
+            // Using a nicer toast/alert would be better, but sticking to alert for simplicity in this logic block
+            // alert(`Report: ${report}\nCategory: ${category}`);
+    
+            try {
+                const accidentNumber = await getNextAccidentNumber();
+                if (!accidentNumber) {
+                    throw new Error("Could not generate accident number");
+                }
+                const accidentId = `accident${accidentNumber}`;
+                const timestamp = Date.now();
+    
+                const accidentRef = firebase.database().ref('accidents/' + accidentId);
+                await accidentRef.set({
+                    accidentId: accidentId,
+                    injuryType: injuryType,
+                    consciousness: consciousness,
+                    bleeding: bleeding,
+                    additionalInfo: additionalInfo,
+                    aiReport: report,
+                    category: category,
+                    latitude: latitude,
+                    longitude: longitude,
+                    timestamp: timestamp,
+                    status: 'active',
+                    responded: false
+                });
+    
+                alert(`Accident reported successfully with ID: ${accidentId}. Help is on the way.`);
+                closeAccidentQuestionsModal();
+            } catch (error) {
+                alert(`Error: ${error.message}`);
+            }
+        });
+    
+        function generateLocalAccidentReport(injuryType, consciousness, bleeding, additionalInfo) {
+            let severity = "";
+            if (injuryType === "severe") severity = "Severe injuries detected. Immediate medical attention required. ";
+            else if (injuryType === "moderate") severity = "Moderate injuries reported. Urgent medical evaluation needed. ";
+            else severity = "Minor injuries reported. Medical assessment recommended. ";
+            
+            let consciousnessStatus = consciousness === "no" ? "Patient is unconscious. " : "Patient is conscious. ";
+            let bleedingStatus = bleeding === "yes" ? "Bleeding present. " : "No bleeding reported. ";
+            let additional = additionalInfo ? `Additional details: ${additionalInfo}. ` : "";
+            
+            return `${severity}${consciousnessStatus}${bleedingStatus}${additional}Emergency services have been alerted. Keep patient calm and monitor vital signs until help arrives.`;
+        }
+    
+        function determineAccidentCategory(injuryType, consciousness, bleeding) {
+            if (consciousness === "no") return "Neurological Emergency Hospitals";
+            if (injuryType === "severe" && bleeding === "yes") return "Trauma Centers";
+            if (injuryType === "severe") return "General Emergency Hospitals";
+            if (injuryType === "moderate") return "Orthopedic Emergency Hospitals";
+            return "General Emergency Hospitals";
+        }
+    
+        function navigateToNextPageAccident() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const latitude = position.coords.latitude;
+                        const longitude = position.coords.longitude;
+                        window.userLatitude = latitude;
+                        window.userLongitude = longitude;
+                        openAccidentQuestionsModal();
+                    },
+                    (error) => {
+                        alert(`Error fetching location: ${error.message}`);
+                    }
+                );
+            } else {
+                alert('Geolocation is not supported by your browser.');
+            }
+        }
+    
+        function navigateToNextPageDriver() {
+            window.location.href = './Driver/DriverLogin.html';
+        }
+    
+        function navigateToNextPageHospital() {
+            window.location.href = './Hospital/HospitalLogin.html';
+        }
+    
+        function openVideoPopup() {
+            const modal = document.getElementById('videoModal');
+            modal.classList.remove('hidden');
+            const video = document.getElementById('popupVideo');
+            video.play();
+        }
+    
+        function closeVideoPopup() {
+            const modal = document.getElementById('videoModal');
+            modal.classList.add('hidden');
+            const video = document.getElementById('popupVideo');
+            video.pause();
+            video.currentTime = 0;
+        }
+    
+        // Click outside to close models
+        window.onclick = function (event) {
+            const videoModal = document.getElementById('videoModal');
+            const accidentModal = document.getElementById('accidentQuestionsModal');
+            if (event.target === videoModal) {
+                closeVideoPopup();
+            }
+            if (event.target === accidentModal) {
+                closeAccidentQuestionsModal();
+            }
+        };
+    </script>
+</body>
+</html>

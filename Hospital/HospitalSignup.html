@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Registration | Accident Rescue</title>
+    <!-- Firebase Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        medical: {
+                            50: '#f0fdfa', // Teal-50
+                            100: '#ccfbf1',
+                            200: '#99f6e4',
+                            500: '#14b8a6',
+                            600: '#0d9488', // Primary Teal
+                            700: '#0f766e',
+                            900: '#134e4a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800 font-sans pb-20">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                 <div class="w-8 h-8 rounded bg-medical-50 border border-medical-100 flex items-center justify-center text-medical-600">
+                    <i class="fas fa-hospital-alt"></i>
+                </div>
+                <span class="font-bold text-lg tracking-tight text-slate-900">Accident<span class="text-medical-600">Rescue</span> <span class="hidden sm:inline text-slate-400 font-normal">| Hospital Portal</span></span>
+            </div>
+            <a href="HospitalLogin.html" class="flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-medical-600 transition-colors bg-slate-100 hover:bg-medical-50 px-4 py-2 rounded-lg">
+                <i class="fas fa-arrow-left"></i> Back to Login
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-xl shadow-slate-200/50 overflow-hidden">
+            <div class="bg-medical-600 px-8 py-6 text-white text-center sm:text-left sm:flex sm:items-center sm:justify-between">
+                <div>
+                    <h1 class="text-2xl font-bold">Hospital Registration</h1>
+                    <p class="text-medical-100 text-sm mt-1">Join our network of emergency response centers</p>
+                </div>
+                <div class="hidden sm:block text-5xl opacity-20">
+                    <i class="fas fa-clinic-medical"></i>
+                </div>
+            </div>
+
+            <form id="signup-form" class="p-8 space-y-8">
+                
+                <!-- Section 1: Basic Info -->
+                <div class="space-y-6">
+                    <h2 class="text-lg font-bold text-slate-800 border-b border-slate-100 pb-2 flex items-center gap-2">
+                        <i class="fas fa-info-circle text-medical-500"></i> Basic Information
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-1.5">
+                            <label for="hospitalName" class="text-sm font-semibold text-slate-700">Hospital Name</label>
+                            <input type="text" id="hospitalName" placeholder="e.g. City General Hospital" required 
+                                class="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-medical-500 focus:border-transparent transition-all">
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="place" class="text-sm font-semibold text-slate-700">Location (City/Area)</label>
+                            <div class="relative">
+                                <input type="text" id="place" placeholder="e.g. Downtown District" required 
+                                    class="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2.5 pl-10 focus:outline-none focus:ring-2 focus:ring-medical-500 focus:border-transparent transition-all">
+                                <i class="fas fa-map-marker-alt absolute left-3.5 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-1.5">
+                            <label for="email" class="text-sm font-semibold text-slate-700">Official Email</label>
+                            <div class="relative">
+                                <input type="email" id="email" placeholder="admin@hospital.com" required 
+                                    class="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2.5 pl-10 focus:outline-none focus:ring-2 focus:ring-medical-500 focus:border-transparent transition-all">
+                                <i class="fas fa-envelope absolute left-3.5 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="password" class="text-sm font-semibold text-slate-700">Password</label>
+                            <div class="relative">
+                                <input type="password" id="password" placeholder="Create a strong password" required 
+                                    class="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2.5 pl-10 focus:outline-none focus:ring-2 focus:ring-medical-500 focus:border-transparent transition-all">
+                                <i class="fas fa-lock absolute left-3.5 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2: Capacity & Contact -->
+                <div class="space-y-6">
+                    <h2 class="text-lg font-bold text-slate-800 border-b border-slate-100 pb-2 flex items-center gap-2">
+                        <i class="fas fa-procedures text-medical-500"></i> Capacity & Contact
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-1.5">
+                            <label for="emptyBeds" class="text-sm font-semibold text-slate-700">Available Beds</label>
+                            <input type="number" id="emptyBeds" placeholder="0" required 
+                                class="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-medical-500 focus:border-transparent transition-all">
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="mobile" class="text-sm font-semibold text-slate-700">Emergency Contact Number</label>
+                            <div class="relative">
+                                <input type="tel" maxlength="10" id="mobile" placeholder="Emergency Hotline" required 
+                                    class="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2.5 pl-10 focus:outline-none focus:ring-2 focus:ring-medical-500 focus:border-transparent transition-all">
+                                <i class="fas fa-phone absolute left-3.5 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-1.5">
+                            <label for="accidentType" class="text-sm font-semibold text-slate-700">Primary Accident Handling</label>
+                            <select id="accidentType" required 
+                                class="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-medical-500 focus:border-transparent transition-all">
+                                <option value="" disabled selected>Select Type</option>
+                                <option value="Major Accident">Major Accident (Level 1 Trauma)</option>
+                                <option value="Minor Accident">Minor Accident (General ER)</option>
+                            </select>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="link" class="text-sm font-semibold text-slate-700">Google Maps Link / Plus Code</label>
+                            <input type="text" id="link" placeholder="Paste map link here" required 
+                                class="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-medical-500 focus:border-transparent transition-all">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 3: Categories -->
+                <div class="space-y-4">
+                    <h2 class="text-lg font-bold text-slate-800 border-b border-slate-100 pb-2 flex items-center gap-2">
+                        <i class="fas fa-tags text-medical-500"></i> Hospital Categories <span class="text-xs font-normal text-slate-500 ml-2">(Max 3)</span>
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label class="flex items-center gap-3 p-3 border border-slate-200 rounded-lg cursor-pointer hover:bg-medical-50 hover:border-medical-200 transition-all group">
+                            <input type="checkbox" name="category" value="Trauma Centers" class="w-4 h-4 text-medical-600 rounded focus:ring-medical-500 border-gray-300">
+                            <span class="text-sm text-slate-700 group-hover:text-medical-700">Trauma Centers</span>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 border border-slate-200 rounded-lg cursor-pointer hover:bg-medical-50 hover:border-medical-200 transition-all group">
+                            <input type="checkbox" name="category" value="Cardiac Hospitals" class="w-4 h-4 text-medical-600 rounded focus:ring-medical-500 border-gray-300">
+                            <span class="text-sm text-slate-700 group-hover:text-medical-700">Cardiac Hospitals</span>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 border border-slate-200 rounded-lg cursor-pointer hover:bg-medical-50 hover:border-medical-200 transition-all group">
+                            <input type="checkbox" name="category" value="Burn Centers" class="w-4 h-4 text-medical-600 rounded focus:ring-medical-500 border-gray-300">
+                            <span class="text-sm text-slate-700 group-hover:text-medical-700">Burn Centers</span>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 border border-slate-200 rounded-lg cursor-pointer hover:bg-medical-50 hover:border-medical-200 transition-all group">
+                            <input type="checkbox" name="category" value="Stroke Centers" class="w-4 h-4 text-medical-600 rounded focus:ring-medical-500 border-gray-300">
+                            <span class="text-sm text-slate-700 group-hover:text-medical-700">Stroke Centers</span>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 border border-slate-200 rounded-lg cursor-pointer hover:bg-medical-50 hover:border-medical-200 transition-all group">
+                            <input type="checkbox" name="category" value="Pediatric Emergency Hospitals" class="w-4 h-4 text-medical-600 rounded focus:ring-medical-500 border-gray-300">
+                            <span class="text-sm text-slate-700 group-hover:text-medical-700">Pediatric Emergency</span>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 border border-slate-200 rounded-lg cursor-pointer hover:bg-medical-50 hover:border-medical-200 transition-all group">
+                            <input type="checkbox" name="category" value="Orthopedic Emergency Hospitals" class="w-4 h-4 text-medical-600 rounded focus:ring-medical-500 border-gray-300">
+                            <span class="text-sm text-slate-700 group-hover:text-medical-700">Orthopedic Emergency</span>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 border border-slate-200 rounded-lg cursor-pointer hover:bg-medical-50 hover:border-medical-200 transition-all group">
+                            <input type="checkbox" name="category" value="Neurological Emergency Hospitals" class="w-4 h-4 text-medical-600 rounded focus:ring-medical-500 border-gray-300">
+                            <span class="text-sm text-slate-700 group-hover:text-medical-700">Neurological Emergency</span>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 border border-slate-200 rounded-lg cursor-pointer hover:bg-medical-50 hover:border-medical-200 transition-all group">
+                            <input type="checkbox" name="category" value="General Emergency Hospitals" class="w-4 h-4 text-medical-600 rounded focus:ring-medical-500 border-gray-300">
+                            <span class="text-sm text-slate-700 group-hover:text-medical-700">General Emergency</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="pt-6">
+                    <button type="submit" class="w-full bg-medical-600 hover:bg-medical-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-medical-600/20 transform hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center gap-2">
+                        <i class="fas fa-check-circle"></i> Complete Registration
+                    </button>
+                    <div id="error-message" class="hidden mt-4 bg-red-50 border border-red-100 text-red-600 px-4 py-3 rounded-lg text-sm text-center font-medium"></div>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Firebase configuration
+     const firebaseConfig = {
+  apiKey: "AIzaSyD87_igKd7rgiuZCHs-kd6C2Vjf1gfgvDY",
+  authDomain: "accident-rescue-system-7d497.firebaseapp.com",
+   databaseURL: "https://accident-rescue-system-7d497-default-rtdb.asia-southeast1.firebasedatabase.app/",
+  projectId: "accident-rescue-system-7d497",
+  storageBucket: "accident-rescue-system-7d497.firebasestorage.app",
+  messagingSenderId: "1564910628",
+  appId: "1:1564910628:web:255b99903a8bb6e71a24b1",
+  measurementId: "G-1CLTFEMZB6"
+};
+    
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+    
+        // Function to get the next hospital ID
+        async function getNextHospitalId() {
+            try {
+                const snapshot = await database.ref('hospitalDetails').once('value');
+                const hospitals = snapshot.val() || {};
+                let maxNumber = 0;
+                Object.keys(hospitals).forEach(key => {
+                    if (key.startsWith('hospital')) {
+                        const num = parseInt(key.replace('hospital', ''));
+                        if (!isNaN(num) && num > maxNumber) {
+                            maxNumber = num;
+                        }
+                    }
+                });
+                return `hospital${maxNumber + 1}`;
+            } catch (error) {
+                console.error('Error getting next hospital ID:', error);
+                throw error;
+            }
+        }
+    
+        // Handle form submission
+        document.getElementById('signup-form').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const hospitalName = document.getElementById('hospitalName').value;
+            const place = document.getElementById('place').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const emptyBeds = document.getElementById('emptyBeds').value;
+            const mobile = document.getElementById('mobile').value;
+            const link = document.getElementById('link').value;
+            const accidentType = document.getElementById('accidentType').value;
+    
+            // Get selected categories
+            const categoryCheckboxes = document.querySelectorAll('input[name="category"]:checked');
+            const categories = Array.from(categoryCheckboxes).map(checkbox => checkbox.value);
+    
+            const errorMessageEl = document.getElementById('error-message');
+            
+            if (!hospitalName || !email || !password || !mobile || !emptyBeds || !place || !link || !accidentType) {
+                errorMessageEl.textContent = 'All fields are required.';
+                errorMessageEl.classList.remove('hidden');
+                return;
+            }
+    
+            if (categories.length > 3) {
+                errorMessageEl.textContent = 'You can select a maximum of 3 categories.';
+                errorMessageEl.classList.remove('hidden');
+                return;
+            }
+    
+            try {
+                const hospitalId = await getNextHospitalId();
+                errorMessageEl.textContent = '';
+                errorMessageEl.classList.add('hidden');
+                
+                const emailSnapshot = await database.ref('hospitalDetails')
+                    .orderByChild('email')
+                    .equalTo(email)
+                    .once('value');
+    
+                if (emailSnapshot.exists()) {
+                    errorMessageEl.textContent = 'This email is already registered.';
+                    errorMessageEl.classList.remove('hidden');
+                    return;
+                }
+    
+                // Save hospital data to Firebase
+                const hospitalData = {
+                    hospitalName,
+                    place,
+                    email,
+                    password,
+                    emptyBeds,
+                    mobile,
+                    link,
+                    accidentType,
+                    categories,
+                    registrationDate: new Date().toISOString()
+                };
+    
+                await database.ref(`hospitalDetails/${hospitalId}`).set(hospitalData);
+    
+                alert('Signup successful!');
+                document.getElementById('signup-form').reset();
+                window.location.href = "HospitalLogin.html";
+            } catch (error) {
+                console.error('Error saving data:', error);
+                errorMessageEl.textContent = 'An error occurred. Please try again.';
+                errorMessageEl.classList.remove('hidden');
+            }
+        });
+    </script>
+</body>
+</html>

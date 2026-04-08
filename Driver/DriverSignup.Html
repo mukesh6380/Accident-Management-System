@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ambulance Driver Signup | Accident Rescue</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        driver: {
+                            900: '#111827', // Dark bg
+                            800: '#1f2937', // Card bg
+                            600: '#2563eb', // Primary Blue
+                            500: '#3b82f6', // Hover Blue
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-driver-900 min-h-screen p-6 pb-20 relative overflow-x-hidden">
+
+    <!-- Background Decoration -->
+    <div class="fixed inset-0 z-0 pointer-events-none">
+        <div class="absolute top-[-10%] right-[-10%] w-[500px] h-[500px] bg-blue-600/10 rounded-full blur-[120px]"></div>
+        <div class="absolute bottom-[-10%] left-[-10%] w-[500px] h-[500px] bg-indigo-600/10 rounded-full blur-[120px]"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="relative z-10 flex justify-between items-center max-w-7xl mx-auto mb-10">
+        <div class="flex items-center gap-3">
+             <div class="w-10 h-10 rounded-full bg-white/10 backdrop-blur flex items-center justify-center border border-white/20">
+                <i class="fas fa-ambulance text-blue-400"></i>
+            </div>
+            <span class="text-white font-bold text-lg tracking-wide hidden sm:block">Accident<span class="text-blue-500">Rescue</span></span>
+        </div>
+        
+        <a href="DriverLogin.html" class="flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/5 hover:bg-white/10 text-white transition-all border border-white/10 text-sm font-medium">
+            <i class="fas fa-arrow-left"></i> 
+            <span>Back to Login</span>
+        </a>
+    </header>
+
+    <!-- Signup Container -->
+    <div class="relative z-10 w-full max-w-2xl mx-auto bg-driver-800/80 backdrop-blur-xl border border-white/10 rounded-3xl shadow-2xl p-8 sm:p-12">
+        
+        <div class="text-center mb-10">
+            <h1 class="text-3xl font-bold text-white mb-3">Driver Registration</h1>
+            <p class="text-gray-400">Join our network of emergency responders</p>
+        </div>
+
+        <form id="signup-form" class="space-y-6">
+            
+            <!-- Personal Info Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-2">
+                    <label for="name" class="text-sm font-medium text-gray-300 ml-1">Full Name</label>
+                    <div class="relative">
+                        <input type="text" id="name" placeholder="John Doe" required 
+                            class="w-full bg-driver-900/50 border border-gray-700 text-white rounded-xl px-4 py-3 pl-11 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all placeholder-gray-500">
+                        <i class="fas fa-user absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500"></i>
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <label for="mobile" class="text-sm font-medium text-gray-300 ml-1">Mobile Number</label>
+                    <div class="relative">
+                        <input type="tel" maxlength="10" id="mobile" placeholder="9876543210" required 
+                            class="w-full bg-driver-900/50 border border-gray-700 text-white rounded-xl px-4 py-3 pl-11 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all placeholder-gray-500">
+                        <i class="fas fa-phone absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-2">
+                    <label for="email" class="text-sm font-medium text-gray-300 ml-1">Email Address</label>
+                    <div class="relative">
+                        <input type="email" id="email" placeholder="john@example.com" required 
+                            class="w-full bg-driver-900/50 border border-gray-700 text-white rounded-xl px-4 py-3 pl-11 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all placeholder-gray-500">
+                        <i class="fas fa-envelope absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500"></i>
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <label for="password" class="text-sm font-medium text-gray-300 ml-1">Create Password</label>
+                    <div class="relative">
+                        <input type="password" id="password" placeholder="••••••••" required 
+                            class="w-full bg-driver-900/50 border border-gray-700 text-white rounded-xl px-4 py-3 pl-11 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all placeholder-gray-500">
+                        <i class="fas fa-lock absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Service Areas Section -->
+            <div class="pt-6 border-t border-gray-700/50">
+                <div class="flex justify-between items-end mb-4">
+                    <label class="text-sm font-medium text-gray-300 ml-1">Service Areas</label>
+                    <span class="text-xs text-blue-400 font-mono bg-blue-500/10 px-2 py-1 rounded-md" id="service-area-count">1/5 areas added</span>
+                </div>
+                
+                <div id="places-container" class="space-y-4">
+                    <div class="relative group">
+                        <input type="text" class="place-input w-full bg-driver-900/50 border border-gray-700 text-white rounded-xl px-4 py-3 pl-11 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all placeholder-gray-500" placeholder="Enter area (e.g. Downtown)" required>
+                        <i class="fas fa-map-marker-alt absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500 group-hover:text-blue-500 transition-colors"></i>
+                    </div>
+                </div>
+                
+                <button type="button" id="add-place-btn" class="mt-4 w-full py-3 border border-dashed border-gray-600 rounded-xl text-gray-400 hover:text-white hover:border-gray-500 hover:bg-white/5 transition-all text-sm font-medium flex items-center justify-center gap-2 group">
+                    <i class="fas fa-plus-circle group-hover:text-blue-500 transition-colors"></i> Add Another Service Area
+                </button>
+            </div>
+
+            <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-500/20 transform hover:-translate-y-0.5 transition-all duration-200 mt-8">
+                Create Account
+            </button>
+            
+            <div id="error-message" class="hidden bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-3 rounded-xl text-sm text-center"></div>
+
+        </form>
+    </div>
+
+    <!-- Preserved Logic from Original File -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.17.1/firebase-app.js";
+        import { 
+            getDatabase, 
+            ref, 
+            set,
+            get
+        } from "https://www.gstatic.com/firebasejs/9.17.1/firebase-database.js";
+
+       const firebaseConfig = {
+  apiKey: "AIzaSyD87_igKd7rgiuZCHs-kd6C2Vjf1gfgvDY",
+  authDomain: "accident-rescue-system-7d497.firebaseapp.com",
+   databaseURL: "https://accident-rescue-system-7d497-default-rtdb.asia-southeast1.firebasedatabase.app/",
+  projectId: "accident-rescue-system-7d497",
+  storageBucket: "accident-rescue-system-7d497.firebasestorage.app",
+  messagingSenderId: "1564910628",
+  appId: "1:1564910628:web:255b99903a8bb6e71a24b1",
+  measurementId: "G-1CLTFEMZB6"
+};
+
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+
+        // Function to check if email exists
+        async function checkEmailExists(email) {
+            const driversRef = ref(database, 'drivers');
+            const snapshot = await get(driversRef);
+            
+            if (snapshot.exists()) {
+                const drivers = snapshot.val();
+                return Object.values(drivers).some(driver => driver.email === email);
+            }
+            return false;
+        }
+
+        // Function to get the next driver ID
+        async function getNextDriverId() {
+            try {
+                const driversRef = ref(database, 'drivers');
+                const snapshot = await get(driversRef);
+                const drivers = snapshot.val() || {};
+                
+                let maxNumber = 0;
+                Object.keys(drivers).forEach(key => {
+                    if (key.startsWith('driver')) {
+                        const num = parseInt(key.replace('driver', ''));
+                        if (!isNaN(num) && num > maxNumber) {
+                            maxNumber = num;
+                        }
+                    }
+                });
+                
+                return `driver${maxNumber + 1}`;
+            } catch (error) {
+                console.error('Error getting next driver ID:', error);
+                throw error;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById("signup-form");
+            const placesContainer = document.getElementById("places-container");
+            const addPlaceBtn = document.getElementById("add-place-btn");
+            const errorMessage = document.getElementById("error-message");
+            const serviceAreaCount = document.getElementById("service-area-count");
+            let placeCount = 1;
+
+            // Update service area count
+            function updateServiceAreaCount() {
+                serviceAreaCount.textContent = `${placeCount}/5 areas added`;
+            }
+
+            // Add new service area input
+            addPlaceBtn.addEventListener("click", () => {
+                if (placeCount < 5) {
+                    const newPlaceDiv = document.createElement("div");
+                    newPlaceDiv.className = "relative group";
+                    newPlaceDiv.innerHTML = `
+                        <input type="text" class="place-input w-full bg-driver-900/50 border border-gray-700 text-white rounded-xl px-4 py-3 pl-11 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all placeholder-gray-500" placeholder="Enter area (e.g. Downtown)" required>
+                        <i class="fas fa-map-marker-alt absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500 group-hover:text-blue-500 transition-colors"></i>
+                    `;
+                    placesContainer.appendChild(newPlaceDiv);
+                    placeCount++;
+                    updateServiceAreaCount();
+                } else {
+                    errorMessage.textContent = "You can add up to 5 service areas only.";
+                    errorMessage.classList.remove("hidden");
+                    setTimeout(() => errorMessage.classList.add("hidden"), 3000);
+                }
+            });
+
+            // Handle form submission
+            form.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                errorMessage.textContent = "";
+                errorMessage.classList.add("hidden");
+
+                const name = document.getElementById("name").value.trim();
+                const mobile = document.getElementById("mobile").value.trim();
+                const email = document.getElementById("email").value.trim();
+                const password = document.getElementById("password").value;
+                const serviceAreas = Array.from(document.querySelectorAll(".place-input"))
+                    .map(input => input.value.trim())
+                    .filter(value => value !== "");
+
+                if (!name || !mobile || !email || !password || serviceAreas.length === 0) {
+                    errorMessage.textContent = "Please fill out all required fields.";
+                    errorMessage.classList.remove("hidden");
+                    return;
+                }
+
+                try {
+                    // Check if email already exists
+                    const emailExists = await checkEmailExists(email);
+                    if (emailExists) {
+                        errorMessage.textContent = "This email is already registered.";
+                        errorMessage.classList.remove("hidden");
+                        return;
+                    }
+
+                    // Get the next driver ID
+                    const driverId = await getNextDriverId();
+
+                    // Save driver details
+                    await set(ref(database, `drivers/${driverId}`), {
+                        name,
+                        mobile,
+                        email,
+                        password,
+                        serviceAreas,
+                        registrationDate: new Date().toISOString(),
+                        status: "active"
+                    });
+
+                    alert("Driver registered successfully!");
+                    window.location.href = "DriverLogin.html";
+                } catch (error) {
+                    console.error("Error saving data:", error);
+                    errorMessage.textContent = "An error occurred. Please try again.";
+                    errorMessage.classList.remove("hidden");
+                }
+            });
+        });
+    </script>
+</body>
+</html>

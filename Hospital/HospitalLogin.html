@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Portal Login</title>
+    <!-- Firebase Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        medical: {
+                            50: '#f0fdfa', // Teal-50
+                            100: '#ccfbf1',
+                            500: '#14b8a6',
+                            600: '#0d9488', // Primary Teal
+                            700: '#0f766e',
+                            900: '#134e4a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 min-h-screen flex flex-col font-sans text-slate-800">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                 <div class="w-8 h-8 rounded bg-medical-50 border border-medical-100 flex items-center justify-center text-medical-600">
+                    <i class="fas fa-hospital-alt"></i>
+                </div>
+                <span class="font-bold text-lg tracking-tight text-slate-900">Accident<span class="text-medical-600">Rescue</span> <span class="hidden sm:inline text-slate-400 font-normal">| Hospital Portal</span></span>
+            </div>
+            <a href="../index.html" class="text-sm font-medium text-slate-500 hover:text-medical-600 transition-colors">
+                <i class="fas fa-home mr-1"></i> Home
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow flex items-center justify-center p-4 relative overflow-hidden">
+        
+        <!-- Decoration -->
+        <div class="absolute -left-20 top-1/4 w-72 h-72 bg-medical-200/30 rounded-full blur-3xl"></div>
+        <div class="absolute -right-20 bottom-1/4 w-96 h-96 bg-blue-100/40 rounded-full blur-3xl"></div>
+
+        <div class="w-full max-w-md bg-white border border-slate-200 rounded-2xl shadow-xl shadow-slate-200/50 p-8 sm:p-10 relative z-10">
+            
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-medical-50 text-medical-600 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-4 border border-medical-100 shadow-sm">
+                    <i class="fas fa-user-md"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-slate-900">Hospital Login</h1>
+                <p class="text-slate-500 text-sm mt-1">Access your emergency dashboard</p>
+            </div>
+
+            <form id="login-form" class="space-y-5">
+                <div class="space-y-1.5">
+                    <label for="email" class="text-sm font-semibold text-slate-700">Email Address</label>
+                    <div class="relative">
+                        <input type="email" id="email" placeholder="admin@hospital.com" required 
+                            class="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 pl-10 focus:outline-none focus:ring-2 focus:ring-medical-500 focus:border-transparent transition-all placeholder-slate-400">
+                        <i class="fas fa-envelope absolute left-3.5 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                    </div>
+                </div>
+                
+                <div class="space-y-1.5">
+                    <div class="flex justify-between items-center">
+                        <label for="password" class="text-sm font-semibold text-slate-700">Password</label>
+                    </div>
+                    <div class="relative">
+                        <input type="password" id="password" placeholder="••••••••" required 
+                            class="w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-lg px-4 py-3 pl-10 focus:outline-none focus:ring-2 focus:ring-medical-500 focus:border-transparent transition-all placeholder-slate-400">
+                        <i class="fas fa-lock absolute left-3.5 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                    </div>
+                </div>
+                
+                <button type="submit" class="w-full bg-medical-600 hover:bg-medical-700 text-white font-semibold py-3 rounded-lg shadow-lg shadow-medical-600/20 transform hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center gap-2">
+                    <span class="btn-text">Sign In Securely</span>
+                    <i class="fas fa-arrow-right text-sm opacity-80"></i>
+                </button>
+                
+                <div id="error-message" class="hidden bg-red-50 border border-red-100 text-red-600 px-4 py-3 rounded-lg text-sm text-center font-medium"></div>
+            </form>
+            
+            <div class="mt-8 pt-6 border-t border-slate-100 text-center">
+                <p class="text-slate-500 text-sm">
+                    Not registered yet? <a href="./HospitalSignup.html" class="text-medical-600 hover:text-medical-700 font-semibold hover:underline decoration-2 underline-offset-2">Create account</a>
+                </p>
+            </div>
+        </div>
+    </main>
+    
+    <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-400">
+        <p>&copy; 2024 Accident Rescue System. Secure Medical Portal.</p>
+    </footer>
+
+    <script>
+        // Firebase configuration
+       const firebaseConfig = {
+  apiKey: "AIzaSyD87_igKd7rgiuZCHs-kd6C2Vjf1gfgvDY",
+  authDomain: "accident-rescue-system-7d497.firebaseapp.com",
+   databaseURL: "https://accident-rescue-system-7d497-default-rtdb.asia-southeast1.firebasedatabase.app/",
+  projectId: "accident-rescue-system-7d497",
+  storageBucket: "accident-rescue-system-7d497.firebasestorage.app",
+  messagingSenderId: "1564910628",
+  appId: "1:1564910628:web:255b99903a8bb6e71a24b1",
+  measurementId: "G-1CLTFEMZB6"
+};
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // Error message display function
+        function showError(message) {
+            const errorElement = document.getElementById('error-message');
+            errorElement.textContent = message;
+            errorElement.classList.remove('hidden');
+            
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                errorElement.classList.add('hidden');
+            }, 5000);
+        }
+
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            // Show loading state
+            const button = document.querySelector('button[type="submit"]');
+            const originalContent = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying...';
+            button.disabled = true;
+            button.classList.add('opacity-75', 'cursor-not-allowed');
+            
+            database.ref('hospitalDetails').once('value')
+                .then((snapshot) => {
+                    let isValid = false;
+                    let userData = null;
+                    
+                    snapshot.forEach((childSnapshot) => {
+                        const data = childSnapshot.val();
+                        if (data.email === email && data.password === password) {
+                            isValid = true;
+                            userData = data;
+                        }
+                    });
+                    
+                    if (isValid && userData) {
+                        // Save user details in localStorage
+                        localStorage.setItem('hospitalData', JSON.stringify(userData));
+                        
+                        // Redirect with a slight delay for better UX
+                        button.innerHTML = '<i class="fas fa-check"></i> Success!';
+                        button.classList.remove('bg-medical-600', 'hover:bg-medical-700');
+                        button.classList.add('bg-green-600', 'hover:bg-green-700');
+                        
+                        setTimeout(() => {
+                            window.location.href = "HospitalDashboard.Html"; // Note: Preserving mixed case filename from original logic just in case
+                        }, 1000);
+                    } else {
+                        button.innerHTML = originalContent;
+                        button.disabled = false;
+                        button.classList.remove('opacity-75', 'cursor-not-allowed');
+                        showError('Invalid email or password. Please try again.');
+                    }
+                })
+                .catch((error) => {
+                    console.error('Error fetching data:', error);
+                    button.innerHTML = originalContent;
+                    button.disabled = false;
+                    button.classList.remove('opacity-75', 'cursor-not-allowed');
+                    showError('Connection error. Please check your internet and try again.');
+                });
+        });
+    </script>
+</body>
+</html>

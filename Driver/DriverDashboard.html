@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driver Dashboard</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        driver: {
+                            900: '#111827',
+                            800: '#1f2937',
+                            700: '#374151',
+                            600: '#2563eb',
+                            500: '#3b82f6',
+                        }
+                    },
+                    animation: {
+                        'pulse-urgent': 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-driver-900 text-white min-h-screen font-sans pb-20">
+    
+    <!-- Background Decoration -->
+    <div class="fixed inset-0 z-0 pointer-events-none">
+        <div class="absolute top-[-10%] left-[-10%] w-96 h-96 bg-blue-900/20 rounded-full blur-[100px]"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-96 h-96 bg-indigo-900/20 rounded-full blur-[100px]"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="fixed top-0 w-full z-50 bg-driver-900/90 backdrop-blur-md border-b border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                 <div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center">
+                    <i class="fas fa-ambulance text-blue-400 text-sm"></i>
+                </div>
+                <span class="font-bold text-lg tracking-wide">Accident<span class="text-blue-500">Rescue</span></span>
+            </div>
+            
+            <button id="logout-button" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+                <i class="fas fa-sign-out-alt"></i> <span class="hidden sm:inline">Logout</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="relative z-10 pt-24 px-4 max-w-7xl mx-auto space-y-8">
+        
+        <!-- Emergency Section -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Manual Accidents -->
+            <div class="bg-red-900/10 border border-red-500/20 rounded-2xl p-6 relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-4 opacity-5">
+                    <i class="fas fa-exclamation-triangle text-8xl text-red-500"></i>
+                </div>
+                <h2 class="text-xl font-bold text-red-400 mb-4 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+                    Active Emergency Cases
+                </h2>
+                <div id="active-accidents" class="space-y-4">
+                    <!-- Dynamic Content -->
+                </div>
+            </div>
+
+            <!-- Device Accidents -->
+            <div class="bg-orange-900/10 border border-orange-500/20 rounded-2xl p-6 relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-4 opacity-5">
+                    <i class="fas fa-microchip text-8xl text-orange-500"></i>
+                </div>
+                <h2 class="text-xl font-bold text-orange-400 mb-4 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-orange-500 animate-pulse"></span>
+                    Device Detected Cases
+                </h2>
+                <div id="active-accident" class="space-y-4">
+                    <!-- Dynamic Content -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Driver Profile -->
+        <div class="bg-driver-800/60 backdrop-blur border border-gray-700 rounded-2xl p-6 sm:p-8 shadow-xl">
+            <div class="flex justify-between items-center mb-6">
+                <h1 class="text-2xl font-bold text-white">Driver Profile</h1>
+                <div class="space-x-2">
+                    <button id="edit-button" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg text-sm font-medium transition-colors">
+                        <i class="fas fa-edit mr-1"></i> Edit
+                    </button>
+                    <button id="save-button" class="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-lg text-sm font-medium transition-colors hidden">
+                        <i class="fas fa-save mr-1"></i> Save
+                    </button>
+                </div>
+            </div>
+
+            <div id="details" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-2">
+                    <label class="text-sm font-medium text-gray-400">Full Name</label>
+                    <input type="text" id="name" disabled class="w-full bg-driver-900/50 border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500 disabled:opacity-50 disabled:cursor-not-allowed">
+                </div>
+                <div class="space-y-2">
+                    <label class="text-sm font-medium text-gray-400">Email Address</label>
+                    <input type="text" id="email" disabled class="w-full bg-driver-900/50 border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500 disabled:opacity-50 disabled:cursor-not-allowed">
+                </div>
+                <div class="space-y-2">
+                    <label class="text-sm font-medium text-gray-400">Mobile Number</label>
+                    <input type="text" id="mobile" disabled class="w-full bg-driver-900/50 border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500 disabled:opacity-50 disabled:cursor-not-allowed">
+                </div>
+                <div class="space-y-2">
+                    <label class="text-sm font-medium text-gray-400">Service Areas (Comma separated)</label>
+                    <input type="text" id="serviceAreas-input" disabled class="w-full bg-driver-900/50 border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500 disabled:opacity-50 disabled:cursor-not-allowed">
+                </div>
+            </div>
+        </div>
+
+        <!-- Service Areas & Hospitals -->
+        <div class="space-y-6">
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                <i class="fas fa-map-marked-alt text-blue-500"></i> Service Areas
+            </h2>
+            <div id="serviceAreas-buttons" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                <!-- Dynamic Buttons -->
+            </div>
+
+            <div id="hospitals-container" class="space-y-4">
+                <!-- Dynamic Hospital Cards -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Chat Bot -->
+    <div class="fixed bottom-6 right-6 z-50 flex flex-col items-end space-y-4">
+        <div id="chat-container" class="hidden w-80 sm:w-96 bg-white text-gray-800 rounded-2xl shadow-2xl border border-gray-200 overflow-hidden transform transition-all origin-bottom-right">
+            <div class="bg-blue-600 p-4 flex justify-between items-center text-white shadow-sm">
+                <div class="flex items-center gap-2">
+                    <i class="fas fa-robot"></i>
+                    <span class="font-bold">AI Assistant</span>
+                </div>
+                <button onclick="toggleChat()" class="text-white/80 hover:text-white transition-colors">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="chat-box" class="h-80 overflow-y-auto p-4 bg-gray-50 space-y-3"></div>
+            <div class="p-3 bg-white border-t border-gray-100 flex gap-2">
+                <textarea id="user-input" rows="1" placeholder="Type a message..." class="flex-1 bg-gray-100 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
+                <button id="send-btn" class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center hover:bg-blue-700 transition-colors">
+                    <i class="fas fa-paper-plane text-xs"></i>
+                </button>
+            </div>
+        </div>
+        <button onclick="toggleChat()" class="w-14 h-14 bg-blue-600 text-white rounded-full flex items-center justify-center shadow-lg hover:bg-blue-700 hover:scale-105 transition-all duration-200">
+            <i class="fas fa-comment-dots text-xl"></i>
+        </button>
+    </div>
+
+    <script>
+        // Chat Logic
+        function toggleChat() {
+            const chatContainer = document.getElementById("chat-container");
+            chatContainer.classList.toggle("hidden");
+        }
+
+        document.getElementById("send-btn").addEventListener("click", sendMessage);
+        document.getElementById("user-input").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                sendMessage();
+            }
+        });
+
+        function sendMessage() {
+            const userInput = document.getElementById("user-input").value.trim();
+            if (userInput === "") return;
+
+            displayMessage(userInput, "user-message");
+            document.getElementById("user-input").value = "";
+            fetchAIResponse(userInput)
+                .then(botResponse => displayMessage(botResponse, "bot-message"))
+                .catch(error => {
+                    displayMessage("Sorry, an error occurred. Please try again.", "bot-message");
+                    console.error("Error:", error);
+                });
+        }
+
+        function displayMessage(message, className) {
+            const messageElement = document.createElement("div");
+            if (className === 'user-message') {
+                messageElement.className = "bg-blue-600 text-white p-3 rounded-2xl rounded-tr-none shadow-md max-w-[85%] ml-auto text-sm";
+            } else {
+                messageElement.className = "bg-gray-200 text-gray-800 p-3 rounded-2xl rounded-tl-none shadow-sm max-w-[85%] text-sm";
+            }
+            messageElement.innerText = message;
+            const chatBox = document.getElementById("chat-box");
+            chatBox.appendChild(messageElement);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        async function fetchAIResponse(userMessage) {
+            // Simplified Mock or API call (preserving original logic structure)
+            const API_KEY = "AIzaSyBoA_J2ALT3R9vKiFZtTg9OVfqmMrs7BkE";
+            const MODEL = "gemini-2.0-flash";
+            const systemPrompt = `You are MedBot. Answer only health-related questions. Keep responses within 40 words.`;
+            
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${API_KEY}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: systemPrompt + "\n\nUser: " + userMessage }] }] })
+                });
+                if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+                const data = await response.json();
+                return data.candidates[0].content.parts[0].text;
+            } catch (error) {
+                console.error("Fetch error:", error);
+                return "Sorry, I couldn't process your request.";
+            }
+        }
+    </script>
+
+    <script>
+        // Main Dashboard Logic
+        const firebaseConfig = {
+  apiKey: "AIzaSyD87_igKd7rgiuZCHs-kd6C2Vjf1gfgvDY",
+  authDomain: "accident-rescue-system-7d497.firebaseapp.com",
+   databaseURL: "https://accident-rescue-system-7d497-default-rtdb.asia-southeast1.firebasedatabase.app/",
+  projectId: "accident-rescue-system-7d497",
+  storageBucket: "accident-rescue-system-7d497.firebasestorage.app",
+  messagingSenderId: "1564910628",
+  appId: "1:1564910628:web:255b99903a8bb6e71a24b1",
+  measurementId: "G-1CLTFEMZB6"
+};
+
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // Local Storage Check
+        const driverData = JSON.parse(localStorage.getItem('driverData'));
+        const nameField = document.getElementById('name');
+        const emailField = document.getElementById('email');
+        const mobileField = document.getElementById('mobile');
+        const serviceAreasInput = document.getElementById('serviceAreas-input');
+        const serviceAreasButtonsContainer = document.getElementById('serviceAreas-buttons');
+        const hospitalsContainer = document.getElementById('hospitals-container');
+        const editButton = document.getElementById('edit-button');
+        const saveButton = document.getElementById('save-button');
+
+        if (driverData) {
+            nameField.value = driverData.name;
+            emailField.value = driverData.email;
+            mobileField.value = driverData.mobile;
+            serviceAreasInput.value = driverData.serviceAreas.join(', ');
+            renderserviceAreasButtons(driverData.serviceAreas);
+        } else {
+            alert('Please log in first.');
+            window.location.href = "DriverLogin.html";
+        }
+
+        function generateOTP() {
+            return Math.floor(1000 + Math.random() * 9000);
+        }
+
+        // --- Accident Listening Logic ---
+        function listenForAllAccidents() {
+            const manualAccidentsRef = database.ref('accidents');
+            const deviceAccidentsRef = database.ref('accident/location');
+
+            manualAccidentsRef.on('child_added', (snapshot) => {
+                const accident = snapshot.val();
+                const accidentId = snapshot.key;
+
+                if (accident.status === 'active') {
+                    const responders = accident.responders || [];
+                    if (!responders.includes(driverData.email)) {
+                        const timeElapsed = Math.floor((Date.now() - accident.timestamp) / 1000 / 60);
+                        if (timeElapsed > 40) {
+                            manualAccidentsRef.child(accidentId).remove();
+                        } else {
+                            displayManualAccident({ ...accident, accidentId, timestamp: accident.timestamp });
+                        }
+                    }
+                }
+            });
+
+            deviceAccidentsRef.on('value', (snapshot) => {
+                if (snapshot.exists()) {
+                    displayDeviceAccident(snapshot.val());
+                } else {
+                    document.getElementById('active-accident').innerHTML = '<p class="text-gray-400 text-sm">No device-detected accidents</p>';
+                }
+            });
+
+            manualAccidentsRef.on('child_changed', (snapshot) => {
+                const accident = snapshot.val();
+                const accidentId = snapshot.key;
+                const responders = accident.responders || [];
+                if (accident.status !== 'active' || responders.includes(driverData.email)) {
+                    removeAccidentFromDisplay(accidentId, 'manual');
+                } else {
+                    displayManualAccident({ ...accident, accidentId, timestamp: accident.timestamp });
+                }
+            });
+
+            manualAccidentsRef.on('child_removed', (snapshot) => removeAccidentFromDisplay(snapshot.key, 'manual'));
+        }
+
+        function announceEmergency() {
+            const message = new SpeechSynthesisUtterance("Emergency Accident Detected");
+            window.speechSynthesis.speak(message);
+        }
+
+        function displayManualAccident(accident) {
+            const container = document.getElementById('active-accidents');
+            // Remove existing to update
+            const existing = document.getElementById(`accident-${accident.accidentId}`);
+            if (existing) existing.remove();
+
+            const timeElapsed = Math.floor((Date.now() - accident.timestamp) / 1000 / 60);
+
+            const div = document.createElement('div');
+            div.id = `accident-${accident.accidentId}`;
+            div.className = "bg-red-500/10 border border-red-500/30 p-4 rounded-xl text-sm space-y-2 animate-pulse-not-really shadow-lg"; // Using custom manual styling
+            div.innerHTML = `
+                <div class="space-y-1">
+                    <h3 class="font-bold text-red-200 text-lg">Case: ${accident.accidentId}</h3>
+                    <p class="text-red-300 font-mono text-xs">Elapsed: ${timeElapsed} mins</p>
+                    <div class="grid grid-cols-2 gap-2 text-gray-300 mt-2">
+                        <p><span class="font-semibold text-gray-400">Injury:</span> ${accident.injuryType}</p>
+                        <p><span class="font-semibold text-gray-400">Bleeding:</span> ${accident.bleeding}</p>
+                        <p><span class="font-semibold text-gray-400">Conscious:</span> ${accident.consciousness}</p>
+                        <p><span class="font-semibold text-gray-400">Category:</span> ${accident.category}</p>
+                    </div>
+                    <p class="text-gray-400 truncate"><span class="font-semibold">AI Report:</span> ${accident.aiReport}</p>
+                </div>
+                <button onclick="respondToAccident('${accident.accidentId}', ${accident.latitude}, ${accident.longitude}, 'manual')" 
+                    class="w-full mt-3 bg-red-600 hover:bg-red-500 text-white font-bold py-2 rounded-lg transition-colors flex items-center justify-center gap-2 animate-pulse-urgent">
+                    <i class="fas fa-ambulance"></i> Respond Now
+                </button>
+            `;
+            container.appendChild(div);
+            // announceEmergency(); // Optional: limit annoying speech
+        }
+
+        function displayDeviceAccident(location) {
+            const [latitude, longitude] = location.split(',').map(coord => coord.trim());
+            const container = document.getElementById('active-accident');
+            const accidentId = 'device-' + Date.now();
+
+            container.innerHTML = `
+                <div class="bg-orange-500/10 border border-orange-500/30 p-4 rounded-xl text-sm space-y-2 shadow-lg">
+                    <h3 class="font-bold text-orange-200 text-lg">Device Signal</h3>
+                    <p class="text-gray-300"><i class="fas fa-map-marker-alt text-orange-400 mr-2"></i> ${latitude}, ${longitude}</p>
+                    <button onclick="respondToAccident('${accidentId}', ${latitude}, ${longitude}, 'device')" 
+                        class="w-full mt-3 bg-orange-600 hover:bg-orange-500 text-white font-bold py-2 rounded-lg transition-colors flex items-center justify-center gap-2 animate-pulse-urgent">
+                        <i class="fas fa-route"></i> Respond Now
+                    </button>
+                </div>
+            `;
+            // announceEmergency();
+        }
+
+        function removeAccidentFromDisplay(accidentId, type) {
+            const containerId = type === 'manual' ? 'active-accidents' : 'active-accident';
+            const elementId = type === 'manual' ? `accident-${accidentId}` : null; // Device logic handles innerHTML replacement usually
+            
+            if (type === 'manual') {
+                const el = document.getElementById(elementId);
+                if (el) el.remove();
+            } else {
+                 document.getElementById(containerId).innerHTML = '<p class="text-gray-400 text-sm">No device-detected accidents</p>';
+            }
+        }
+
+        function respondToAccident(accidentId, latitude, longitude, type) {
+            if (!("geolocation" in navigator)) {
+                alert('Geolocation is not supported.');
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const { latitude: driverLat, longitude: driverLng } = position.coords;
+
+                    if (type === 'manual') {
+                        const accidentRef = database.ref(`accidents/${accidentId}`);
+                        accidentRef.child('responders').once('value', (snapshot) => {
+                            const responders = snapshot.val() || [];
+                            if (!responders.includes(driverData.email)) {
+                                responders.push(driverData.email);
+                                accidentRef.update({ responders });
+                            }
+                        });
+                    }
+
+                    // Use the provided logic for routing
+                    const lat = latitude;
+                    const lng = longitude;
+
+                    const mapLink = `https://www.google.com/maps?q=${lat},${lng}`;
+
+                    console.log(mapLink);
+
+                    // Open the map
+                    window.open(mapLink, '_blank');
+                    removeAccidentFromDisplay(accidentId, type);
+
+                    const patientDetails = {
+                        accidentId,
+                        driverDetails: driverData,
+                        timestamp: Date.now(),
+                        status: 'enroute',
+                        hospitalDetails: null,
+                        otp: generateOTP()
+                    };
+
+                    database.ref('patientDetails').push(patientDetails);
+                },
+                (error) => alert(`Location Error: ${error.message}`)
+            );
+        }
+
+        // --- Hospital Logic ---
+        function fetchHospitalsInPlace(place) {
+            hospitalsContainer.innerHTML = `<h2 class="text-xl font-bold text-white mb-4">Hospitals in <span class="text-blue-400">${place}</span></h2>`;
+            database.ref('hospitalDetails').orderByChild('place').equalTo(place).once('value')
+                .then((snapshot) => {
+                    const hospitals = snapshot.val();
+                    if (hospitals) {
+                        const grid = document.createElement('div');
+                        grid.className = "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4";
+                        
+                        Object.keys(hospitals).forEach(key => {
+                            const hospital = hospitals[key];
+                            const card = document.createElement('div');
+                            card.className = "bg-driver-800 border border-gray-700 p-5 rounded-xl hover:border-blue-500 transition-all group shadow-md";
+                            card.innerHTML = `
+                                <h3 class="font-bold text-lg text-white mb-2 group-hover:text-blue-400 transition-colors">${hospital.hospitalName}</h3>
+                                <div class="text-sm text-gray-400 space-y-1 mb-4">
+                                    <p><i class="fas fa-procedures w-5"></i> Beds: <span class="text-white">${hospital.emptyBeds}</span></p>
+                                    <p><i class="fas fa-phone w-5"></i> ${hospital.mobile}</p>
+                                    <p><i class="fas fa-tag w-5"></i> ${hospital.accidentType}</p>
+                                </div>
+                                <button onclick="selectHospital('${hospital.hospitalName}', '${hospital.link}', '${hospital.email}')" 
+                                    class="w-full bg-blue-600/20 hover:bg-blue-600 text-blue-400 hover:text-white border border-blue-600/50 py-2 rounded-lg transition-all text-sm font-semibold">
+                                    Select Hospital
+                                </button>
+                            `;
+                            grid.appendChild(card);
+                        });
+                        hospitalsContainer.appendChild(grid);
+                    } else {
+                        hospitalsContainer.innerHTML += '<p class="text-gray-400">No hospitals found in this location.</p>';
+                    }
+                })
+                .catch((error) => console.error(error));
+        }
+
+        function selectHospital(hospitalName, hospitalLink, hospitalEmail) {
+            const patientDetailsRef = database.ref('patientDetails').orderByChild('driverDetails/email').equalTo(driverData.email);
+            patientDetailsRef.once('value').then((snapshot) => {
+                if (snapshot.exists()) {
+                    // Logic to find the latest active patient for this driver would be better, but implementing as per original logic finding *any* match or first match
+                    const patientKey = Object.keys(snapshot.val())[0]; // Caution: this grabs the first one found
+                    
+                    const patientDetails = snapshot.val()[patientKey];
+                    // Update detail
+                    const updates = {
+                        hospitalDetails: { hospitalName, hospitalLink, hospitalEmail },
+                        status: 'selected_hospital'
+                    };
+                    
+                    database.ref('patientDetails/' + patientKey).update(updates);
+                    alert(`Hospital Selected! OTP: ${patientDetails.otp}`);
+
+                    if ("geolocation" in navigator) {
+                        navigator.geolocation.getCurrentPosition((position) => {
+                             const { latitude: driverLat, longitude: driverLng } = position.coords;
+                             const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${driverLat},${driverLng}&destination=${hospitalLink}&travelmode=driving`;
+                             window.open(googleMapsUrl, '_blank');
+                        });
+                    }
+                } else {
+                    alert('No active patient session found to assign this hospital to.');
+                }
+            });
+        }
+
+        // --- Service Areas UI ---
+        function renderserviceAreasButtons(serviceAreas, editMode = false) {
+            serviceAreasButtonsContainer.innerHTML = '';
+            serviceAreas.forEach((place, index) => {
+                const btn = document.createElement('div');
+                // Styling based on mode
+                if (editMode) {
+                     btn.className = "bg-driver-700 text-gray-300 p-3 rounded-lg flex justify-between items-center border border-gray-600";
+                     btn.innerHTML = `<span>${place}</span> <button class="text-red-400 hover:text-red-300 px-2 rounded"><i class="fas fa-times"></i></button>`;
+                     btn.querySelector('button').addEventListener('click', () => {
+                         serviceAreas.splice(index, 1);
+                         renderserviceAreasButtons(serviceAreas, true);
+                         serviceAreasInput.value = serviceAreas.join(', ');
+                     });
+                } else {
+                    btn.className = "bg-driver-800 hover:bg-blue-600 border border-gray-700 hover:border-blue-500 text-white p-4 rounded-xl cursor-pointer transition-all shadow-md text-center font-medium select-none";
+                    btn.textContent = place;
+                    btn.addEventListener('click', () => fetchHospitalsInPlace(place));
+                }
+                serviceAreasButtonsContainer.appendChild(btn);
+            });
+        }
+
+        // --- Profile Edit Logic ---
+        editButton.addEventListener('click', () => {
+            nameField.disabled = false;
+            mobileField.disabled = false;
+            serviceAreasInput.disabled = false;
+            renderserviceAreasButtons(serviceAreasInput.value.split(',').map(p => p.trim()), true);
+            editButton.classList.add('hidden');
+            saveButton.classList.remove('hidden');
+        });
+
+        saveButton.addEventListener('click', () => {
+            const updatedServiceAreas = serviceAreasInput.value.split(',').map(p => p.trim()).filter(p => p !== '');
+            const updatedData = {
+                name: nameField.value,
+                mobile: mobileField.value,
+                email: driverData.email,
+                serviceAreas: updatedServiceAreas
+            };
+
+            const driverRef = database.ref('drivers').orderByChild('email').equalTo(driverData.email);
+            driverRef.once('value').then((snapshot) => {
+                 if (snapshot.exists()) {
+                     const key = Object.keys(snapshot.val())[0];
+                     return database.ref('drivers/' + key).update(updatedData);
+                 }
+            }).then(() => {
+                localStorage.setItem('driverData', JSON.stringify(updatedData));
+                nameField.disabled = true; mobileField.disabled = true; serviceAreasInput.disabled = true;
+                renderserviceAreasButtons(updatedServiceAreas);
+                editButton.classList.remove('hidden');
+                saveButton.classList.add('hidden');
+                alert('Profile updated!');
+            }).catch(e => console.error(e));
+        });
+
+        document.getElementById('logout-button').addEventListener('click', () => {
+            localStorage.removeItem('driverData');
+            window.location.href = "DriverLogin.html";
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (driverData) listenForAllAccidents();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency Services Driver Login</title>
+    <!-- Firebase Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        driver: {
+                            900: '#111827', // Dark bg
+                            800: '#1f2937', // Card bg
+                            600: '#2563eb', // Primary Blue
+                            500: '#3b82f6', // Hover Blue
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-driver-900 min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+    
+    <!-- Background Decoration -->
+    <div class="absolute inset-0 z-0">
+        <div class="absolute top-[-10%] left-[-10%] w-96 h-96 bg-blue-600/20 rounded-full blur-[100px]"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-96 h-96 bg-indigo-600/20 rounded-full blur-[100px]"></div>
+    </div>
+
+    <!-- Header / Nav -->
+    <header class="fixed top-0 left-0 w-full z-10 p-4 sm:p-6 lg:p-8">
+        <div class="flex items-center gap-3">
+             <div class="w-10 h-10 rounded-full bg-white/10 backdrop-blur flex items-center justify-center border border-white/20">
+                <i class="fas fa-ambulance text-blue-400"></i>
+            </div>
+            <span class="text-white font-bold text-lg tracking-wide">Accident<span class="text-blue-500">Rescue</span></span>
+        </div>
+    </header>
+
+    <!-- Login Container -->
+    <div class="relative z-10 w-full max-w-md bg-driver-800/80 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl overflow-hidden p-8 sm:p-10">
+        
+        <!-- Decoration Line -->
+        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 to-indigo-600"></div>
+
+        <div class="text-center mb-10">
+            <h1 class="text-3xl font-bold text-white mb-2">Driver Portal</h1>
+            <p class="text-gray-400">Secure access for emergency responders</p>
+        </div>
+
+        <form id="login-form" class="space-y-6">
+            <div class="space-y-2">
+                <label for="email" class="text-sm font-medium text-gray-300 block">Email Address</label>
+                <div class="relative">
+                    <input type="email" id="email" placeholder="Enter your email" required 
+                        class="w-full bg-driver-900/50 border border-gray-700 text-white rounded-xl px-4 py-3.5 pl-11 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all placeholder-gray-500">
+                    <i class="fas fa-envelope absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500"></i>
+                </div>
+            </div>
+            
+            <div class="space-y-2">
+                <label for="password" class="text-sm font-medium text-gray-300 block">Password</label>
+                <div class="relative">
+                    <input type="password" id="password" placeholder="Enter your password" required 
+                        class="w-full bg-driver-900/50 border border-gray-700 text-white rounded-xl px-4 py-3.5 pl-11 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all placeholder-gray-500">
+                    <i class="fas fa-lock absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500"></i>
+                </div>
+            </div>
+            
+            <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-blue-500/20 transform hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center gap-2">
+                <span class="btn-text">Sign In</span>
+                <i class="fas fa-arrow-right text-sm"></i>
+            </button>
+            
+            <div id="error-message" class="hidden bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-3 rounded-xl text-sm text-center"></div>
+        </form>
+        
+        <div class="mt-8 text-center">
+            <p class="text-gray-400 text-sm">
+                New driver? <a href="./DriverSignup.Html" class="text-blue-400 hover:text-blue-300 font-semibold transition-colors hover:underline decoration-blue-400/30">Register here</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Firebase configuration
+      const firebaseConfig = {
+  apiKey: "AIzaSyD87_igKd7rgiuZCHs-kd6C2Vjf1gfgvDY",
+  authDomain: "accident-rescue-system-7d497.firebaseapp.com",
+   databaseURL: "https://accident-rescue-system-7d497-default-rtdb.asia-southeast1.firebasedatabase.app/",
+  projectId: "accident-rescue-system-7d497",
+  storageBucket: "accident-rescue-system-7d497.firebasestorage.app",
+  messagingSenderId: "1564910628",
+  appId: "1:1564910628:web:255b99903a8bb6e71a24b1",
+  measurementId: "G-1CLTFEMZB6"
+};
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // Error message display function
+        function showError(message) {
+            const errorElement = document.getElementById('error-message');
+            errorElement.textContent = message;
+            errorElement.classList.remove('hidden');
+            errorElement.classList.add('block');
+            
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                errorElement.classList.add('hidden');
+                errorElement.classList.remove('block');
+            }, 5000);
+        }
+
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            // Show loading state
+            const button = document.querySelector('button[type="submit"]');
+            const originalContent = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying...';
+            button.disabled = true;
+            button.classList.add('opacity-75', 'cursor-not-allowed');
+            
+            database.ref('drivers').once('value')
+                .then((snapshot) => {
+                    let isValid = false;
+                    let userData = null;
+                    
+                    snapshot.forEach((childSnapshot) => {
+                        const data = childSnapshot.val();
+                        // Basic check - in production auth should be handled securely
+                        if (data.email === email && data.password === password) {
+                            isValid = true;
+                            userData = data;
+                        }
+                    });
+                    
+                    if (isValid && userData) {
+                        // Save user details in localStorage
+                        localStorage.setItem('driverData', JSON.stringify(userData));
+                        
+                        // Redirect with a slight delay for better UX
+                        button.innerHTML = '<i class="fas fa-check"></i> Success!';
+                        button.classList.remove('from-blue-600', 'to-indigo-600');
+                        button.classList.add('from-green-600', 'to-emerald-600');
+                        
+                        setTimeout(() => {
+                            window.location.href = "DriverDashboard.html";
+                        }, 1000);
+                    } else {
+                        button.innerHTML = originalContent;
+                        button.disabled = false;
+                        button.classList.remove('opacity-75', 'cursor-not-allowed');
+                        showError('Invalid email or password. Please try again.');
+                    }
+                })
+                .catch((error) => {
+                    console.error('Error fetching data:', error);
+                    button.innerHTML = originalContent;
+                    button.disabled = false;
+                    button.classList.remove('opacity-75', 'cursor-not-allowed');
+                    showError('Connection error. Please check your internet and try again.');
+                });
+        });
+    </script>
+</body>
+</html>
