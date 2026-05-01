@@ -124,6 +124,50 @@
             </div>
         </div>
 
+        <!-- Driver Location Tracker -->
+        <div class="bg-driver-800/60 backdrop-blur border border-gray-700 rounded-2xl p-4 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center">
+                        <i class="fas fa-crosshairs text-green-400 animate-pulse" id="location-icon"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400 font-medium">Your Current Location</p>
+                        <p class="text-sm text-white font-mono" id="location-display">Detecting location...</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2" id="location-controls">
+                    <button onclick="editDriverLocation()" class="bg-blue-600/20 hover:bg-blue-600 text-blue-400 hover:text-white border border-blue-600/50 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all" id="edit-location-btn">
+                        <i class="fas fa-edit mr-1"></i> Edit Location
+                    </button>
+                    <button onclick="refreshDriverLocation()" class="bg-gray-600/20 hover:bg-gray-600 text-gray-400 hover:text-white border border-gray-600/50 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
+                        <i class="fas fa-sync-alt mr-1"></i> Refresh GPS
+                    </button>
+                </div>
+            </div>
+            <!-- Manual input (hidden by default) -->
+            <div id="manual-location-input" class="hidden mt-3 space-y-3">
+                <div class="bg-yellow-500/10 border border-yellow-500/30 rounded-lg px-3 py-2 text-xs text-yellow-300">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    <strong>Desktop GPS is inaccurate.</strong> To get your real coordinates:
+                    <a href="https://www.google.com/maps" target="_blank" class="underline text-yellow-200 hover:text-white ml-1">
+                        Open Google Maps <i class="fas fa-external-link-alt text-[10px]"></i>
+                    </a>
+                    → right-click on your actual location → click the coordinates that appear → paste them below.
+                </div>
+                <div class="flex items-center gap-2">
+                    <input type="text" id="manual-lat" placeholder="Latitude (e.g. 11.341)" class="flex-1 bg-driver-900/50 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500">
+                    <input type="text" id="manual-lng" placeholder="Longitude (e.g. 77.717)" class="flex-1 bg-driver-900/50 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500">
+                    <button onclick="saveManualLocation()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors">
+                        <i class="fas fa-check"></i> Set
+                    </button>
+                    <button onclick="cancelEditLocation()" class="bg-gray-600 hover:bg-gray-700 text-white px-3 py-2 rounded-lg text-sm transition-colors">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
         <!-- Service Areas & Hospitals -->
         <div class="space-y-6">
             <h2 class="text-xl font-bold text-white flex items-center gap-2">
@@ -244,6 +288,125 @@
 
         firebase.initializeApp(firebaseConfig);
         const database = firebase.database();
+
+        // ========== DRIVER LOCATION TRACKER ==========
+        // Tracks the driver's position continuously. The driver can also
+        // manually override if GPS is inaccurate on their device.
+        let driverLocation = { lat: null, lng: null, source: 'none' };
+
+        const geoOptions = {
+            enableHighAccuracy: true,
+            maximumAge: 0,
+            timeout: 15000
+        };
+
+        // Start continuous GPS tracking
+        function startLocationTracking() {
+            if (!("geolocation" in navigator)) {
+                document.getElementById('location-display').textContent = 'GPS not supported — enter manually';
+                return;
+            }
+            navigator.geolocation.watchPosition(
+                (position) => {
+                    // Only update if not manually overridden
+                    if (driverLocation.source !== 'manual') {
+                        driverLocation.lat = position.coords.latitude;
+                        driverLocation.lng = position.coords.longitude;
+                        driverLocation.source = 'gps';
+                        updateLocationDisplay();
+                    }
+                },
+                (error) => {
+                    console.error('GPS Error:', error.message);
+                    if (driverLocation.source === 'none') {
+                        document.getElementById('location-display').textContent = 'GPS failed — click Edit Location to enter manually';
+                        document.getElementById('location-icon').className = 'fas fa-exclamation-triangle text-yellow-400';
+                    }
+                },
+                geoOptions
+            );
+        }
+
+        function updateLocationDisplay() {
+            const el = document.getElementById('location-display');
+            const icon = document.getElementById('location-icon');
+            if (driverLocation.lat && driverLocation.lng) {
+                const sourceLabel = driverLocation.source === 'manual' ? ' (Manual)' : ' (GPS)';
+                el.textContent = `${driverLocation.lat.toFixed(6)}, ${driverLocation.lng.toFixed(6)}${sourceLabel}`;
+                icon.className = driverLocation.source === 'manual'
+                    ? 'fas fa-map-pin text-blue-400'
+                    : 'fas fa-crosshairs text-green-400 animate-pulse';
+            }
+        }
+
+        function editDriverLocation() {
+            document.getElementById('manual-location-input').classList.remove('hidden');
+            if (driverLocation.lat) document.getElementById('manual-lat').value = driverLocation.lat;
+            if (driverLocation.lng) document.getElementById('manual-lng').value = driverLocation.lng;
+        }
+
+        function cancelEditLocation() {
+            document.getElementById('manual-location-input').classList.add('hidden');
+        }
+
+        function saveManualLocation() {
+            const lat = parseFloat(document.getElementById('manual-lat').value);
+            const lng = parseFloat(document.getElementById('manual-lng').value);
+            if (isNaN(lat) || isNaN(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+                alert('Please enter valid coordinates.\nLatitude: -90 to 90\nLongitude: -180 to 180');
+                return;
+            }
+            driverLocation.lat = lat;
+            driverLocation.lng = lng;
+            driverLocation.source = 'manual';
+            updateLocationDisplay();
+            document.getElementById('manual-location-input').classList.add('hidden');
+        }
+
+        function refreshDriverLocation() {
+            driverLocation.source = 'none'; // Allow GPS to override again
+            document.getElementById('location-display').textContent = 'Refreshing GPS...';
+            document.getElementById('location-icon').className = 'fas fa-spinner fa-spin text-gray-400';
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    driverLocation.lat = position.coords.latitude;
+                    driverLocation.lng = position.coords.longitude;
+                    driverLocation.source = 'gps';
+                    updateLocationDisplay();
+                },
+                (error) => {
+                    document.getElementById('location-display').textContent = 'GPS failed — click Edit Location';
+                    document.getElementById('location-icon').className = 'fas fa-exclamation-triangle text-yellow-400';
+                },
+                geoOptions
+            );
+        }
+
+        // Start tracking on page load
+        startLocationTracking();
+
+        // Extract the best destination value from a hospital's stored link.
+        function getHospitalDestination(hospitalLink, hospitalName) {
+            if (!hospitalLink || hospitalLink.trim() === '') {
+                return encodeURIComponent(hospitalName);
+            }
+            const link = hospitalLink.trim();
+
+            if (link.startsWith('http')) {
+                try {
+                    const url = new URL(link);
+                    const qParam = url.searchParams.get('q');
+                    if (qParam) return encodeURIComponent(qParam);
+                    const atMatch = link.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+                    if (atMatch) return `${atMatch[1]},${atMatch[2]}`;
+                    const placeMatch = link.match(/\/place\/([^\/@]+)/);
+                    if (placeMatch) return encodeURIComponent(decodeURIComponent(placeMatch[1].replace(/\+/g, ' ')));
+                } catch (e) { /* URL parsing failed */ }
+                return encodeURIComponent(hospitalName);
+            }
+
+            return encodeURIComponent(link);
+        }
 
         // Local Storage Check
         const driverData = JSON.parse(localStorage.getItem('driverData'));
@@ -383,51 +546,39 @@
         }
 
         function respondToAccident(accidentId, latitude, longitude, type) {
-            if (!("geolocation" in navigator)) {
-                alert('Geolocation is not supported.');
+            if (!driverLocation.lat || !driverLocation.lng) {
+                alert('Your location has not been detected yet.\nPlease click "Edit Location" to enter your coordinates manually, or wait for GPS to detect your position.');
                 return;
             }
 
-            navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    const { latitude: driverLat, longitude: driverLng } = position.coords;
-
-                    if (type === 'manual') {
-                        const accidentRef = database.ref(`accidents/${accidentId}`);
-                        accidentRef.child('responders').once('value', (snapshot) => {
-                            const responders = snapshot.val() || [];
-                            if (!responders.includes(driverData.email)) {
-                                responders.push(driverData.email);
-                                accidentRef.update({ responders });
-                            }
-                        });
+            if (type === 'manual') {
+                const accidentRef = database.ref(`accidents/${accidentId}`);
+                accidentRef.child('responders').once('value', (snapshot) => {
+                    const responders = snapshot.val() || [];
+                    if (!responders.includes(driverData.email)) {
+                        responders.push(driverData.email);
+                        accidentRef.update({ responders });
                     }
+                });
+            }
 
-                    // Use the provided logic for routing
-                    const lat = latitude;
-                    const lng = longitude;
+            // Google Maps directions: driver's tracked location -> accident location
+            const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${driverLocation.lat},${driverLocation.lng}&destination=${latitude},${longitude}&travelmode=driving`;
+            window.open(googleMapsUrl, '_blank');
+            removeAccidentFromDisplay(accidentId, type);
 
-                    const mapLink = `https://www.google.com/maps?q=${lat},${lng}`;
+            const patientDetails = {
+                accidentId,
+                accidentLatitude: latitude,
+                accidentLongitude: longitude,
+                driverDetails: driverData,
+                timestamp: Date.now(),
+                status: 'enroute',
+                hospitalDetails: null,
+                otp: generateOTP()
+            };
 
-                    console.log(mapLink);
-
-                    // Open the map
-                    window.open(mapLink, '_blank');
-                    removeAccidentFromDisplay(accidentId, type);
-
-                    const patientDetails = {
-                        accidentId,
-                        driverDetails: driverData,
-                        timestamp: Date.now(),
-                        status: 'enroute',
-                        hospitalDetails: null,
-                        otp: generateOTP()
-                    };
-
-                    database.ref('patientDetails').push(patientDetails);
-                },
-                (error) => alert(`Location Error: ${error.message}`)
-            );
+            database.ref('patientDetails').push(patientDetails);
         }
 
         // --- Hospital Logic ---
@@ -444,6 +595,10 @@
                             const hospital = hospitals[key];
                             const card = document.createElement('div');
                             card.className = "bg-driver-800 border border-gray-700 p-5 rounded-xl hover:border-blue-500 transition-all group shadow-md";
+                            // Escape special characters in values to prevent breaking inline onclick
+                            const safeName = hospital.hospitalName.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                            const safeLink = (hospital.link || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                            const safeEmail = (hospital.email || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
                             card.innerHTML = `
                                 <h3 class="font-bold text-lg text-white mb-2 group-hover:text-blue-400 transition-colors">${hospital.hospitalName}</h3>
                                 <div class="text-sm text-gray-400 space-y-1 mb-4">
@@ -451,7 +606,7 @@
                                     <p><i class="fas fa-phone w-5"></i> ${hospital.mobile}</p>
                                     <p><i class="fas fa-tag w-5"></i> ${hospital.accidentType}</p>
                                 </div>
-                                <button onclick="selectHospital('${hospital.hospitalName}', '${hospital.link}', '${hospital.email}')" 
+                                <button onclick="selectHospital('${safeName}', '${safeLink}', '${safeEmail}')" 
                                     class="w-full bg-blue-600/20 hover:bg-blue-600 text-blue-400 hover:text-white border border-blue-600/50 py-2 rounded-lg transition-all text-sm font-semibold">
                                     Select Hospital
                                 </button>
@@ -467,29 +622,29 @@
         }
 
         function selectHospital(hospitalName, hospitalLink, hospitalEmail) {
+            if (!driverLocation.lat || !driverLocation.lng) {
+                alert('Your location has not been detected yet.\nPlease click "Edit Location" to enter your coordinates manually, or wait for GPS to detect your position.');
+                return;
+            }
+
             const patientDetailsRef = database.ref('patientDetails').orderByChild('driverDetails/email').equalTo(driverData.email);
             patientDetailsRef.once('value').then((snapshot) => {
                 if (snapshot.exists()) {
-                    // Logic to find the latest active patient for this driver would be better, but implementing as per original logic finding *any* match or first match
-                    const patientKey = Object.keys(snapshot.val())[0]; // Caution: this grabs the first one found
-                    
+                    const patientKey = Object.keys(snapshot.val())[0];
                     const patientDetails = snapshot.val()[patientKey];
-                    // Update detail
+
+                    // Update hospital details in Firebase
                     const updates = {
                         hospitalDetails: { hospitalName, hospitalLink, hospitalEmail },
                         status: 'selected_hospital'
                     };
-                    
                     database.ref('patientDetails/' + patientKey).update(updates);
                     alert(`Hospital Selected! OTP: ${patientDetails.otp}`);
 
-                    if ("geolocation" in navigator) {
-                        navigator.geolocation.getCurrentPosition((position) => {
-                             const { latitude: driverLat, longitude: driverLng } = position.coords;
-                             const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${driverLat},${driverLng}&destination=${hospitalLink}&travelmode=driving`;
-                             window.open(googleMapsUrl, '_blank');
-                        });
-                    }
+                    // Google Maps directions: driver's tracked location -> hospital
+                    const destination = getHospitalDestination(hospitalLink, hospitalName);
+                    const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${driverLocation.lat},${driverLocation.lng}&destination=${destination}&travelmode=driving`;
+                    window.open(googleMapsUrl, '_blank');
                 } else {
                     alert('No active patient session found to assign this hospital to.');
                 }
